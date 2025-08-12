@@ -1,0 +1,43 @@
+<!--index.wxml-->
+<view class="container">
+  
+  <!-- 商品列表 -->
+  <view class="goods-section">
+    <view class="section-title">商品推荐</view>
+    <view class="goods-list">
+      <view 
+        class="goods-item" 
+        wx:for="{{goodsList}}" 
+        wx:key="id"
+        bindtap="onGoodsClick"
+        data-id="{{item.id}}"
+      >
+        <image src="{{item.image}}" mode="aspectFill" class="goods-image"/>
+        <view class="goods-tag" wx:if="{{item.tag}}">{{item.tag}}</view>
+        <view class="goods-info">
+          <view class="goods-title">{{item.title}}</view>
+          <view class="goods-price-row">
+            <view class="goods-price">¥{{item.price}}</view>
+            <view class="goods-origin-price">¥{{item.originPrice}}</view>
+          </view>
+          <view class="goods-bottom">
+            <view class="goods-sales">已售{{item.sales}}件</view>
+            <van-icon 
+              name="cart-o" 
+              size="20px" 
+              class="cart-icon" 
+              catchtap="onAddToCart"
+              data-id="{{item.id}}"
+            />
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 加载状态 -->
+    <view class="loading-section">
+      <van-loading wx:if="{{loading}}" size="24px">加载中...</van-loading>
+      <view wx:if="{{finished}}" class="loading-finished">没有更多商品了~</view>
+    </view>
+  </view>
+</view>

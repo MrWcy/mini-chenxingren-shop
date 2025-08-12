@@ -1,0 +1,294 @@
+/* pages/detail/detail.wxss */
+.detail-container {
+  background-color: #F8FBFF;
+  min-height: 100vh;
+  padding-bottom: 100px;
+}
+
+/* 轮播图 */
+.swipe-container {
+  background-color: #fff;
+}
+
+.goods-swipe {
+  height: 375px;
+  width: 100%;
+}
+
+.goods-swipe swiper-item {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 商品信息 */
+.goods-info {
+  background-color: #fff;
+  padding: 20px;
+  margin-bottom: 10px;
+}
+
+.price-section {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.current-price {
+  font-size: 24px;
+  font-weight: bold;
+  color: #4A90E2;
+  margin-right: 10px;
+}
+
+.origin-price {
+  font-size: 14px;
+  color: #999;
+  text-decoration: line-through;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.sales-info {
+  display: flex;
+  align-items: center;
+}
+
+.sales {
+  font-size: 12px;
+  color: #999;
+}
+
+/* 规格选择 */
+.van-cell-group {
+  margin-bottom: 10px;
+}
+
+/* 商品详情 */
+.detail-section {
+  background-color: #fff;
+  margin-bottom: 10px;
+}
+
+.description {
+  padding: 0 20px 20px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #666;
+}
+
+.detail-images {
+  padding: 0 20px 20px;
+}
+
+.detail-image {
+  margin-bottom: 10px;
+  border-radius: 8px;
+}
+
+/* 评论区 */
+.comment-section {
+  background-color: #fff;
+  margin-bottom: 10px;
+}
+
+.comment-item {
+  padding: 15px 20px;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.comment-item:last-child {
+  border-bottom: none;
+}
+
+.comment-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.avatar {
+  margin-right: 10px;
+}
+
+.user-info {
+  flex: 1;
+}
+
+.username {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 5px;
+}
+
+.comment-time {
+  font-size: 12px;
+  color: #999;
+}
+
+.comment-content {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #666;
+  margin-bottom: 10px;
+}
+
+.comment-images {
+  display: flex;
+  gap: 5px;
+}
+
+.comment-image {
+  border-radius: 4px;
+}
+
+/* 问大家 */
+.question-section {
+  background-color: #fff;
+  margin-bottom: 10px;
+}
+
+.question-item {
+  padding: 15px 20px;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.question-item:last-child {
+  border-bottom: none;
+}
+
+.question {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.question-text {
+  font-size: 14px;
+  color: #333;
+  margin-left: 8px;
+  line-height: 1.5;
+}
+
+.answer {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  padding-left: 24px;
+}
+
+.answer-text {
+  font-size: 14px;
+  color: #666;
+  margin-left: 8px;
+  line-height: 1.5;
+}
+
+.question-time {
+  font-size: 12px;
+  color: #999;
+  padding-left: 24px;
+}
+
+/* 规格弹窗 */
+.spec-popup {
+  padding: 20px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.spec-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.spec-info {
+  flex: 1;
+  margin-left: 15px;
+}
+
+.spec-price {
+  display: block;
+  font-size: 20px;
+  font-weight: bold;
+  color: #4A90E2;
+  margin-bottom: 5px;
+}
+
+.spec-title {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.4;
+}
+
+.spec-content {
+  margin-bottom: 20px;
+}
+
+.spec-group {
+  margin-bottom: 20px;
+}
+
+.spec-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.spec-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.spec-option {
+  margin: 0;
+}
+
+.quantity-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 0;
+  border-top: 1px solid #f5f5f5;
+}
+
+.quantity-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+.spec-footer {
+  padding-top: 20px;
+  border-top: 1px solid #f5f5f5;
+}
+
+/* 底部操作栏样式覆盖 */
+.van-goods-action {
+  background-color: #F8FBFF;
+  border-top: 1px solid #E6F3FF;
+}
+
+.van-goods-action-button--warning {
+  background-color: #87CEEB !important;
+  border-color: #87CEEB !important;
+}
+
+.van-goods-action-button--primary {
+  background-color: #4A90E2 !important;
+  border-color: #4A90E2 !important;
+}

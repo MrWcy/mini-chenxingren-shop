@@ -1,0 +1,7 @@
+<van-tabbar active="{{ active }}" bind:change="onChange" active-color="#1976D2" inactive-color="#90A4AE">
+  <van-tabbar-item wx:for="{{ list }}" wx:key="pagePath">
+    <van-icon slot="icon" name="{{ item.icon }}" size="24px" />
+    <van-icon slot="icon-active" name="{{ item.iconActive }}" size="24px" />
+    {{ item.text }}
+  </van-tabbar-item>
+</van-tabbar>

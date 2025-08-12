@@ -1,0 +1,23 @@
+# 小程序 IDE 配置
+project.private.config.json
+project.config.json.bak
+
+# 云函数依赖
+cloudfunctions/**/node_modules/
+
+# 构建 npm 后的小程序端依赖
+miniprogram_npm/
+
+# 通用 node_modules
+node_modules/
+
+# 缓存和临时文件
+.DS_Store
+*.log
+.idea/
+.vscode/
+
+# 打包/构建产物
+dist/
+build/
+upload/

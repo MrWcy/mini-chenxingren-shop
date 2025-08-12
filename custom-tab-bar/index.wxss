@@ -1,0 +1,13 @@
+/* custom-tab-bar/index.wxss */
+.van-tabbar {
+  background-color: #FFFFFF;
+  border-top: 1px solid #E3F2FD;
+  box-shadow: 0 -2px 8px rgba(25, 118, 210, 0.08);
+}
+
+.van-tabbar-item {
+  --tabbar-item-margin-bottom: 0;
+  --tabbar-item-text-color: #90A4AE;
+  --tabbar-item-active-color: #1976D2;
+  --tabbar-item-active-background-color: rgba(25, 118, 210, 0.05);
+}

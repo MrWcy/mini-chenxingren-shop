@@ -1,0 +1,200 @@
+<!-- pages/detail/detail.wxml -->
+<view class="detail-container">
+  <!-- 商品轮播图 -->
+  <view class="swipe-container">
+    <swiper class="goods-swipe" indicator-dots="{{true}}" autoplay="{{false}}" indicator-color="rgba(255,255,255,0.5)" indicator-active-color="#4A90E2">
+      <swiper-item wx:for="{{goodsInfo.images}}" wx:key="index">
+        <van-image 
+          src="{{item}}" 
+          width="100%" 
+          height="375px" 
+          fit="cover"
+          data-current="{{item}}"
+          bind:click="onImagePreview"
+        />
+      </swiper-item>
+    </swiper>
+  </view>
+
+  <!-- 商品基本信息 -->
+  <view class="goods-info">
+    <view class="price-section">
+      <text class="current-price">¥{{goodsInfo.price}}</text>
+      <text class="origin-price">¥{{goodsInfo.originPrice}}</text>
+    </view>
+    <view class="title">{{goodsInfo.title}}</view>
+    <view class="sales-info">
+      <text class="sales">已售{{goodsInfo.sales}}件</text>
+    </view>
+  </view>
+
+  <!-- 规格选择 -->
+  <van-cell-group>
+    <van-cell 
+      title="选择规格" 
+      is-link 
+      bind:click="onSpecClick"
+
+    /> 
+  </van-cell-group>
+
+  <!-- 商品详情 -->
+  <view class="detail-section">
+    <van-divider>商品详情</van-divider>
+    <view class="description">
+      <text>{{goodsInfo.description}}</text>
+    </view>
+    <view class="detail-images">
+      <van-image 
+        wx:for="{{goodsInfo.images}}" 
+        wx:key="index"
+        src="{{item}}" 
+        width="100%" 
+        height="300px" 
+        fit="cover"
+        class="detail-image"
+      />
+    </view>
+  </view>
+
+  <!-- 评论区 -->
+  <view class="comment-section">
+    <van-divider>用户评价</van-divider>
+    <view class="comment-item" wx:for="{{comments}}" wx:key="id">
+      <view class="comment-header">
+        <van-image 
+          src="{{item.avatar}}" 
+          width="40px" 
+          height="40px" 
+          round
+          class="avatar"
+        />
+        <view class="user-info">
+          <text class="username">{{item.user}}</text>
+          <van-rate value="{{item.rating}}" size="12px" readonly />
+        </view>
+        <text class="comment-time">{{item.time}}</text>
+      </view>
+      <view class="comment-content">{{item.content}}</view>
+      <view class="comment-images" wx:if="{{item.images.length > 0}}">
+        <van-image 
+          wx:for="{{item.images}}" 
+          wx:for-item="img" 
+          wx:key="index"
+          src="{{img}}" 
+          width="60px" 
+          height="60px" 
+          fit="cover"
+          class="comment-image"
+          data-urls="{{item.images}}"
+          data-current="{{img}}"
+          bind:click="onCommentImagePreview"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- 问大家 -->
+  <view class="question-section">
+    <van-divider>问大家</van-divider>
+    <view class="question-item" wx:for="{{questions}}" wx:key="id">
+      <view class="question">
+        <van-icon name="help-o" size="16px" color="#4A90E2" />
+        <text class="question-text">{{item.question}}</text>
+      </view>
+      <view class="answer">
+        <van-icon name="comment-o" size="16px" color="#999" />
+        <text class="answer-text">{{item.answer}}</text>
+      </view>
+      <text class="question-time">{{item.time}}</text>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <van-goods-action>
+    <van-goods-action-icon 
+      icon="chat-o" 
+      text="客服" 
+      bind:click="onShare"
+    />
+    <van-goods-action-icon 
+      icon="star-o" 
+      text="收藏" 
+      bind:click="onCollect"
+    />
+    <van-goods-action-button 
+      text="加入购物车" 
+      type="warning" 
+      bind:click="onAddToCart"
+    />
+    <van-goods-action-button 
+      text="立即购买" 
+      bind:click="onBuyNow"
+    />
+  </van-goods-action>
+</view>
+
+<!-- 规格选择弹窗 -->
+<van-popup 
+  show="{{showSpecPopup}}" 
+  position="bottom" 
+  round
+  bind:close="onSpecClose"
+>
+  <view class="spec-popup">
+    <view class="spec-header">
+      <van-image 
+        src="{{goodsInfo.images[0]}}" 
+        width="80px" 
+        height="80px" 
+        fit="cover"
+        round
+      />
+      <view class="spec-info">
+        <text class="spec-price">¥{{goodsInfo.price}}</text>
+        <text class="spec-title">{{goodsInfo.title}}</text>
+      </view>
+    </view>
+    
+    <view class="spec-content">
+      <view class="spec-group" wx:for="{{goodsInfo.specs}}" wx:key="name">
+        <text class="spec-name">{{item.name}}</text>
+        <view class="spec-options">
+          <van-tag 
+            wx:for="{{item.options}}" 
+            wx:for-item="option" 
+            wx:key="index"
+            type="{{selectedSpecs[item.name] === option ? 'primary' : 'default'}}"
+            class="spec-option"
+            data-spec="{{item.name}}"
+            data-option="{{option}}"
+            bind:click="onSpecSelect"
+          >
+            {{option}}
+          </van-tag>
+        </view>
+      </view>
+      
+      <view class="quantity-section">
+        <text class="quantity-label">数量</text>
+        <van-stepper 
+          value="{{quantity}}" 
+          min="1" 
+          max="99"
+          bind:change="onQuantityChange"
+        />
+      </view>
+    </view>
+    
+    <view class="spec-footer">
+      <van-button 
+        type="primary" 
+        block 
+        bind:click="onSpecConfirm"
+        custom-style="background-color: #4A90E2; border-color: #4A90E2;"
+      >
+        {{currentAction === 'cart' ? '加入购物车' : '立即购买'}}
+      </van-button>
+    </view>
+  </view>
+</van-popup>

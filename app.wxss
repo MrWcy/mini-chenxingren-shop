@@ -1,0 +1,22 @@
+/**app.wxss**/
+@import "./miniprogram_npm/@vant/weapp/common/index.wxss";
+
+.container {
+  min-height: 100vh;
+  background-color: #F8FBFF;
+}
+
+/* 全局淡蓝色主题样式 */
+.van-button--primary {
+  background-color: #4A90E2 !important;
+  border-color: #4A90E2 !important;
+}
+
+.van-button--info {
+  background-color: #87CEEB !important;
+  border-color: #87CEEB !important;
+}
+
+.van-submit-bar__button {
+  background-color: #4A90E2 !important;
+}

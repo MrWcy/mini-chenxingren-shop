@@ -1,9 +1,11 @@
 // 云函数入口文件
 const cloud = require('wx-server-sdk')
+const axios = require('axios')
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV }) // 使用当前云环境
 
-const db = cloud.database()
+// 外部API基础URL
+const API_BASE_URL = 'https://de5e0a7.r37.cpolar.top'
 
 // 云函数入口函数
 exports.main = async (event, context) => {
@@ -35,68 +37,50 @@ exports.main = async (event, context) => {
 
 // 处理用户登录
 async function handleLogin(wxContext, userInfo) {
+  console.log('handleLogin', wxContext, userInfo)
   const openid = wxContext.OPENID
+  const unionid = wxContext.UNIONID
   
   if (!openid) {
     throw new Error('获取用户openid失败')
   }
 
   try {
-    // 查询用户是否已存在
-    const userQuery = await db.collection('sys_user').where({
-      openid: openid
-    }).get()
-
-    const now = new Date()
-    const userData = {
-      openid: openid,
-      nickName: userInfo?.nickName || '微信用户',
-      avatarUrl: userInfo?.avatarUrl || '',
-      gender: userInfo?.gender || 0,
-      country: userInfo?.country || '',
-      province: userInfo?.province || '',
-      city: userInfo?.city || '',
-      language: userInfo?.language || 'zh_CN',
-      lastLoginTime: now,
-      updateTime: now
-    }
-
-    if (userQuery.data.length === 0) {
-      // 新用户，创建记录
-      userData.createTime = now
-      userData.status = 1 // 1: 正常, 0: 禁用
-      
-      const addResult = await db.collection('sys_user').add({
-        data: userData
-      })
-      
-      return {
-        success: true,
-        isNewUser: true,
-        userId: addResult._id,
-        userInfo: userData,
-        openid: openid
-      }
-    } else {
-      // 老用户，更新登录时间
-      const userId = userQuery.data[0]._id
-      
-      await db.collection('sys_user').doc(userId).update({
-        data: {
-          lastLoginTime: now,
-          updateTime: now,
-          // 更新用户信息
-          nickName: userInfo?.nickName || userQuery.data[0].nickName,
-          avatarUrl: userInfo?.avatarUrl || userQuery.data[0].avatarUrl
-        }
-      })
-      
+    // 先尝试获取用户信息
+    const existingUser = await getUserInfoFromAPI(openid)
+    
+    if (existingUser.success) {
+      // 用户已存在，直接返回
       return {
         success: true,
         isNewUser: false,
-        userId: userId,
-        userInfo: { ...userQuery.data[0], ...userData },
+        userInfo: existingUser.userInfo,
         openid: openid
+      }
+    } else {
+      // 用户不存在，创建新用户
+      const userData = {
+        openid: openid,
+        unionid: unionid || '',
+        nickname: userInfo?.nickName || '微信用户',
+        avatarUrl: userInfo?.avatarUrl || '',
+        gender: userInfo?.gender || 0,
+        phone: '',
+        email: '',
+        birthday: ''
+      }
+      
+      const createResult = await createUserViaAPI(userData)
+      
+      if (createResult.success) {
+        return {
+          success: true,
+          isNewUser: true,
+          userInfo: createResult.userInfo,
+          openid: openid
+        }
+      } else {
+        throw new Error('创建用户失败: ' + createResult.message)
       }
     }
   } catch (error) {
@@ -111,24 +95,66 @@ async function getUserInfo(openid) {
     throw new Error('openid不能为空')
   }
 
-  try {
-    const userQuery = await db.collection('sys_user').where({
-      openid: openid
-    }).get()
+  return await getUserInfoFromAPI(openid)
+}
 
-    if (userQuery.data.length === 0) {
+// 通过API获取用户信息
+async function getUserInfoFromAPI(openid) {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/api/users`, {
+      params: { openid: openid },
+      timeout: 10000
+    })
+    
+    if (response.data && response.data.success) {
+      return {
+        success: true,
+        userInfo: response.data.data
+      }
+    } else {
+      return {
+        success: false,
+        message: response.data?.message || '用户不存在'
+      }
+    }
+  } catch (error) {
+    console.error('获取用户信息失败:', error)
+    if (error.response && error.response.status === 404) {
       return {
         success: false,
         message: '用户不存在'
       }
     }
+    throw new Error('获取用户信息失败: ' + error.message)
+  }
+}
 
-    return {
-      success: true,
-      userInfo: userQuery.data[0]
+// 通过API创建用户
+async function createUserViaAPI(userData) {
+  try {
+    const response = await axios.post(`${API_BASE_URL}/api/users`, userData, {
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      timeout: 10000
+    })
+    
+    if (response.data && response.data.success) {
+      return {
+        success: true,
+        userInfo: response.data.data
+      }
+    } else {
+      return {
+        success: false,
+        message: response.data?.message || '创建用户失败'
+      }
     }
   } catch (error) {
-    console.error('获取用户信息失败:', error)
-    throw new Error('获取用户信息失败: ' + error.message)
+    console.error('创建用户失败:', error)
+    return {
+      success: false,
+      message: '创建用户失败: ' + error.message
+    }
   }
 }

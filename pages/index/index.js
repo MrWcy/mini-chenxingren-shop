@@ -1,74 +1,18 @@
 // index.js
 const auth = require('../../utils/auth');
+const config = require('../../utils/config');
 
 Page({
   data: {
-    goodsList: [
-      {
-        id: 1,
-        title: '商品1',
-        price: 99.99,
-        originPrice: 199.99,
-        sales: 100,
-        image: 'https://img.yzcdn.cn/vant/ipad.jpeg',
-        tag: '新品'
-      },
-      {
-        id: 2,
-        title: '商品2',
-        price: 199.99,
-        originPrice: 299.99,
-        sales: 200,
-        image: 'https://img.yzcdn.cn/vant/apple-1.jpg',
-        tag: '热卖'
-      },
-      {
-        id: 3,
-        title: '商品3',
-        price: 99.99,
-        originPrice: 199.99,
-        sales: 300,
-        image: 'https://img.yzcdn.cn/vant/apple-2.jpg',
-        tag: '限时'
-      },
-      {
-        id: 4,
-        title: '商品4',
-        price: 299.99,
-        originPrice: 399.99,
-        sales: 400,
-        image: 'https://img.yzcdn.cn/vant/apple-3.jpg',
-        tag: '热卖'
-      },
-      {
-        id: 5,
-        title: '商品5',
-        price: 399.99,
-        originPrice: 599.99,
-        sales: 500,
-        image: 'https://img.yzcdn.cn/vant/cat.jpeg',
-        tag: '新品'
-      },
-      {
-        id: 6,
-        title: '商品6',
-        price: 129.99,
-        originPrice: 199.99,
-        sales: 600,
-        image: 'https://img.yzcdn.cn/vant/sand.jpg',
-        tag: '限时'
-      }
-    ],
+    goodsList: [],
     loading: false,
-    finished: false
+    finished: false,
+    currentPage: 1,
+    pageSize: 10
   },
   onLoad() {
-    // 模拟加载数据
-    setTimeout(() => {
-      this.setData({
-        loading: false
-      });
-    }, 1000);
+    // 加载商品数据
+    this.loadProducts(true);
   },
   onShow() {
     // 初始化自定义tabBar
@@ -76,39 +20,101 @@ Page({
       this.getTabBar().init();
     }
   },
+
+  onPullDownRefresh() {
+    // 下拉刷新
+    this.loadProducts(true, true);
+  },
   onReachBottom() {
-    if (this.data.finished) return;
+    if (this.data.finished || this.data.loading) return;
+    
+    // 加载下一页数据
+    this.loadProducts(false);
+  },
+
+  // 加载商品数据
+  loadProducts(isRefresh = false, isPullRefresh = false) {
+    if (this.data.loading) return;
     
     this.setData({ loading: true });
-    // 模拟加载更多数据
-    setTimeout(() => {
-      const newGoods = [
-        {
-          id: 7,
-          title: '商品7',
-          price: 159.99,
-          originPrice: 259.99,
-          sales: 700,
-          image: 'https://img.yzcdn.cn/vant/cat.jpeg',
-          tag: '新品'
-        },
-        {
-          id: 8,
-          title: '商品8',
-          price: 259.99,
-          originPrice: 359.99,
-          sales: 800,
-          image: 'https://img.yzcdn.cn/vant/sand.jpg',
-          tag: '热卖'
+    
+    const page = isRefresh ? 1 : this.data.currentPage + 1;
+    
+    wx.request({
+      url: config.buildApiUrl(`/api/products?page=${page}&pageSize=${this.data.pageSize}`),
+      method: 'GET',
+      success: (res) => {
+        if (res.data && res.data.success) {
+          const { list, total } = res.data.data;
+          
+          // 转换数据格式以适配现有UI
+          const formattedList = list.map(item => ({
+            id: item.id,
+            title: item.name,
+            price: parseFloat(item.basePrice),
+            originPrice: parseFloat(item.basePrice) * 1.5, // 假设原价为现价的1.5倍
+            sales: item.salesCount,
+            image: item.mainImage,
+            tag: this.getProductTag(item)
+          }));
+          
+          const newGoodsList = isRefresh ? formattedList : [...this.data.goodsList, ...formattedList];
+          const isFinished = newGoodsList.length >= total;
+          
+          this.setData({
+            goodsList: newGoodsList,
+            currentPage: page,
+            finished: isFinished,
+            loading: false
+          });
+          
+          // 如果是下拉刷新，停止刷新动画
+          if (isPullRefresh) {
+            wx.stopPullDownRefresh();
+          }
+        } else {
+          this.handleLoadError('获取商品数据失败', isPullRefresh);
         }
-      ];
-      
-      this.setData({
-        goodsList: [...this.data.goodsList, ...newGoods],
-        loading: false,
-        finished: true // 全部加载完成
-      });
-    }, 1000);
+      },
+      fail: (error) => {
+        console.error('请求失败:', error);
+        this.handleLoadError('网络请求失败，请检查网络连接', isPullRefresh);
+      }
+    });
+  },
+
+  // 获取商品标签
+  getProductTag(product) {
+    if (product.salesCount > 100) {
+      return '热卖';
+    } else if (product.createdAt && this.isNewProduct(product.createdAt)) {
+      return '新品';
+    }
+    return '';
+  },
+
+  // 判断是否为新品（7天内创建的商品）
+  isNewProduct(createdAt) {
+    const createTime = new Date(createdAt).getTime();
+    const now = new Date().getTime();
+    const daysDiff = (now - createTime) / (1000 * 60 * 60 * 24);
+    return daysDiff <= 7;
+  },
+
+  // 处理加载错误
+  handleLoadError(message, isPullRefresh = false) {
+    this.setData({ loading: false });
+    
+    // 如果是下拉刷新，停止刷新动画
+    if (isPullRefresh) {
+      wx.stopPullDownRefresh();
+    }
+    
+    wx.showToast({
+      title: message,
+      icon: 'none',
+      duration: 2000
+    });
   },
   onGoodsClick(event) {
     const { id } = event.currentTarget.dataset;

@@ -1,19 +1,14 @@
 <!-- pages/detail/detail.wxml -->
 <view class="detail-container">
-  <!-- 商品轮播图 -->
-  <view class="swipe-container">
-    <swiper class="goods-swipe" indicator-dots="{{true}}" autoplay="{{false}}" indicator-color="rgba(255,255,255,0.5)" indicator-active-color="#4A90E2">
-      <swiper-item wx:for="{{goodsInfo.images}}" wx:key="index">
-        <van-image 
-          src="{{item}}" 
-          width="100%" 
-          height="375px" 
-          fit="cover"
-          data-current="{{item}}"
-          bind:click="onImagePreview"
-        />
-      </swiper-item>
-    </swiper>
+  <!-- 商品主图 -->
+  <view class="main-image-container">
+    <van-image 
+      src="{{goodsInfo.mainImage}}" 
+      width="100%" 
+      height="100%" 
+      fit="cover"
+      class="main-image"
+    />
   </view>
 
   <!-- 商品基本信息 -->
@@ -46,7 +41,7 @@
     </view>
     <view class="detail-images">
       <van-image 
-        wx:for="{{goodsInfo.images}}" 
+        wx:for="{{goodsInfo.detailImages}}" 
         wx:key="index"
         src="{{item}}" 
         width="100%" 
@@ -144,15 +139,17 @@
   <view class="spec-popup">
     <view class="spec-header">
       <van-image 
-        src="{{goodsInfo.images[0]}}" 
+        src="{{goodsInfo.mainImage}}" 
         width="80px" 
         height="80px" 
         fit="cover"
         round
       />
       <view class="spec-info">
-        <text class="spec-price">¥{{goodsInfo.price}}</text>
+        <text class="spec-price">¥{{currentPrice || goodsInfo.price}}</text>
         <text class="spec-title">{{goodsInfo.title}}</text>
+        <text class="spec-stock" wx:if="{{currentStock !== null && currentStock !== undefined}}">库存：{{currentStock}}件</text>
+        <text class="spec-stock" wx:elif="{{goodsInfo.stock}}">库存：{{goodsInfo.stock}}件</text>
       </view>
     </view>
     
@@ -165,10 +162,10 @@
             wx:for-item="option" 
             wx:key="index"
             type="{{selectedSpecs[item.name] === option ? 'primary' : 'default'}}"
-            class="spec-option"
+            class="spec-option {{selectedSpecs[item.name] === option ? 'spec-option-selected' : ''}}"
             data-spec="{{item.name}}"
             data-option="{{option}}"
-            bind:click="onSpecSelect"
+            bindtap="onSpecSelect"
           >
             {{option}}
           </van-tag>
@@ -180,7 +177,7 @@
         <van-stepper 
           value="{{quantity}}" 
           min="1" 
-          max="99"
+          max="{{currentStock !== null && currentStock > 0 ? currentStock : 99}}"
           bind:change="onQuantityChange"
         />
       </view>
@@ -191,9 +188,10 @@
         type="primary" 
         block 
         bind:click="onSpecConfirm"
-        custom-style="background-color: #4A90E2; border-color: #4A90E2;"
+        disabled="{{currentStock !== null && currentStock <= 0}}"
+        custom-style="background-color: {{currentStock !== null && currentStock <= 0 ? '#ccc' : '#4A90E2'}}; border-color: {{currentStock !== null && currentStock <= 0 ? '#ccc' : '#4A90E2'}};"
       >
-        {{currentAction === 'cart' ? '加入购物车' : '立即购买'}}
+        {{currentStock !== null && currentStock <= 0 ? '暂时缺货' : (currentAction === 'cart' ? '加入购物车' : '立即购买')}}
       </van-button>
     </view>
   </view>

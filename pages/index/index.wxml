@@ -4,7 +4,9 @@
   <!-- 商品列表 -->
   <view class="goods-section">
     <view class="section-title">商品推荐</view>
-    <view class="goods-list">
+    
+    <!-- 商品列表 -->
+    <view class="goods-list" wx:if="{{goodsList.length > 0}}">
       <view 
         class="goods-item" 
         wx:for="{{goodsList}}" 
@@ -32,6 +34,13 @@
           </view>
         </view>
       </view>
+    </view>
+    
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{goodsList.length === 0 && !loading}}">
+      <view class="empty-icon">📦</view>
+      <view class="empty-text">暂无商品数据</view>
+      <view class="empty-desc">请稍后再试或联系客服</view>
     </view>
     
     <!-- 加载状态 -->

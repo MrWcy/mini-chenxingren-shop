@@ -87,8 +87,12 @@
 }
 
 .detail-image {
-  margin-bottom: 10px;
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 15px;
   border-radius: 8px;
+  box-sizing: border-box;
 }
 
 /* 评论区 */
@@ -259,14 +263,25 @@
 .spec-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
+  margin-top: 5px;
 }
 
 .spec-option {
   margin: 0;
   cursor: pointer;
   transition: all 0.2s ease;
-  border: 1px solid transparent;
+  border: 1px solid #e5e5e5;
+  background-color: transparent !important;
+  min-width: 50px;
+  height: 32px;
+  padding: 6px 12px;
+  font-size: 15px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #333;
 }
 
 .spec-option:active {
@@ -277,6 +292,21 @@
   border-color: #4A90E2 !important;
   background-color: #4A90E2 !important;
   color: white !important;
+  box-shadow: 0 2px 4px rgba(74, 144, 226, 0.3);
+}
+
+.spec-option.spec-option-selected {
+  background-color: #4A90E2 !important;
+}
+
+/* 为未选中的规格按钮添加轻微阴影 */
+.spec-option:not(.spec-option-selected) {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.spec-option:not(.spec-option-selected):hover {
+  border-color: #4A90E2;
+  background-color: transparent;
 }
 
 /* 防止价格更新时的闪烁 */
@@ -308,18 +338,42 @@
   border-top: 1px solid #f5f5f5;
 }
 
+.spec-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.spec-button {
+  flex: 1;
+  height: 48px !important;
+  border-radius: 8px !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+}
+
 /* 底部操作栏样式覆盖 */
 .van-goods-action {
   background-color: #F8FBFF;
   border-top: 1px solid #E6F3FF;
+  padding: 10px 15px;
+}
+
+.van-goods-action-button {
+  height: 48px !important;
+  border-radius: 8px !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  margin: 0 5px !important;
 }
 
 .van-goods-action-button--warning {
   background-color: #87CEEB !important;
   border-color: #87CEEB !important;
+  color: #fff !important;
 }
 
 .van-goods-action-button--primary {
   background-color: #4A90E2 !important;
   border-color: #4A90E2 !important;
+  color: #fff !important;
 }

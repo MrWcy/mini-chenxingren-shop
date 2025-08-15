@@ -15,7 +15,7 @@
   <view class="goods-info">
     <view class="price-section">
       <text class="current-price">¥{{goodsInfo.price}}</text>
-      <text class="origin-price">¥{{goodsInfo.originPrice}}</text>
+      <!-- <text class="origin-price">¥{{goodsInfo.originPrice}}</text> -->
     </view>
     <view class="title">{{goodsInfo.title}}</view>
     <view class="sales-info">
@@ -45,8 +45,7 @@
         wx:key="index"
         src="{{item}}" 
         width="100%" 
-        height="300px" 
-        fit="cover"
+        fit="widthFix"
         class="detail-image"
       />
     </view>
@@ -107,23 +106,10 @@
 
   <!-- 底部操作栏 -->
   <van-goods-action>
-    <van-goods-action-icon 
-      icon="chat-o" 
-      text="客服" 
-      bind:click="onShare"
-    />
-    <van-goods-action-icon 
-      icon="star-o" 
-      text="收藏" 
-      bind:click="onCollect"
-    />
+
     <van-goods-action-button 
-      text="加入购物车" 
-      type="warning" 
-      bind:click="onAddToCart"
-    />
-    <van-goods-action-button 
-      text="立即购买" 
+      text="选择规格购买" 
+      type="primary"
       bind:click="onBuyNow"
     />
   </van-goods-action>
@@ -157,7 +143,7 @@
       <view class="spec-group" wx:for="{{goodsInfo.specs}}" wx:key="name">
         <text class="spec-name">{{item.name}}</text>
         <view class="spec-options">
-          <van-tag 
+          <div 
             wx:for="{{item.options}}" 
             wx:for-item="option" 
             wx:key="index"
@@ -168,7 +154,7 @@
             bindtap="onSpecSelect"
           >
             {{option}}
-          </van-tag>
+          </div>
         </view>
       </view>
       
@@ -184,15 +170,28 @@
     </view>
     
     <view class="spec-footer">
-      <van-button 
-        type="primary" 
-        block 
-        bind:click="onSpecConfirm"
-        disabled="{{currentStock !== null && currentStock <= 0}}"
-        custom-style="background-color: {{currentStock !== null && currentStock <= 0 ? '#ccc' : '#4A90E2'}}; border-color: {{currentStock !== null && currentStock <= 0 ? '#ccc' : '#4A90E2'}};"
-      >
-        {{currentStock !== null && currentStock <= 0 ? '暂时缺货' : (currentAction === 'cart' ? '加入购物车' : '立即购买')}}
-      </van-button>
+      <view class="spec-buttons">
+        <van-button 
+          type="warning" 
+          size="large"
+          class="spec-button"
+          bind:click="onSpecAddToCart"
+          disabled="{{currentStock !== null && currentStock <= 0}}"
+          custom-style="background-color: {{currentStock !== null && currentStock <= 0 ? '#ccc' : '#87CEEB'}}; border-color: {{currentStock !== null && currentStock <= 0 ? '#ccc' : '#87CEEB'}}; margin-right: 10px;"
+        >
+          {{currentStock !== null && currentStock <= 0 ? '暂时缺货' : '加入购物车'}}
+        </van-button>
+        <van-button 
+          type="primary" 
+          size="large"
+          class="spec-button"
+          bind:click="onSpecBuyNow"
+          disabled="{{currentStock !== null && currentStock <= 0}}"
+          custom-style="background-color: {{currentStock !== null && currentStock <= 0 ? '#ccc' : '#4A90E2'}}; border-color: {{currentStock !== null && currentStock <= 0 ? '#ccc' : '#4A90E2'}};"
+        >
+          {{currentStock !== null && currentStock <= 0 ? '暂时缺货' : '立即购买'}}
+        </van-button>
+      </view>
     </view>
   </view>
 </van-popup>

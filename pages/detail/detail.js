@@ -209,31 +209,11 @@ Page({
   },
 
   onAddToCart() {
-    // 检查登录状态
-    auth.checkLogin({
-      content: '加入购物车需要登录，是否前往登录？',
-      success: (userInfo) => {
-        // 已登录，显示规格选择弹窗
-        this.showSpecPopupWithSkus('cart');
-      },
-      fail: (reason) => {
-        console.log('用户未登录或取消登录:', reason);
-      }
-    });
+    this.showSpecPopupWithSkus('cart');
   },
 
   onBuyNow() {
-    // 检查登录状态
-    auth.checkLogin({
-      content: '立即购买需要登录，是否前往登录？',
-      success: (userInfo) => {
-        // 已登录，显示规格选择弹窗
-        this.showSpecPopupWithSkus('buy');
-      },
-      fail: (reason) => {
-        console.log('用户未登录或取消登录:', reason);
-      }
-    });
+    this.showSpecPopupWithSkus('buy');
   },
 
   // 显示规格弹窗并获取SKU数据
@@ -545,61 +525,75 @@ Page({
     }
   },
 
-  onSpecConfirm() {
-    const { currentAction, selectedSpecs, quantity, goodsInfo, skuList, currentStock } = this.data;
+  // 规格弹窗内的加入购物车按钮
+  onSpecAddToCart() {
+    this.handleSpecAction('cart');
+  },
+
+  // 规格弹窗内的立即购买按钮
+  onSpecBuyNow() {
+    this.handleSpecAction('buy');
+  },
+
+  // 处理规格弹窗内的操作
+  handleSpecAction(action) {
+    const { selectedSpecs, quantity, goodsInfo, skuList, currentStock } = this.data;
     
-    // 检查当前库存是否足够
-    if (currentStock !== null && currentStock <= 0) {
+    // 检查是否所有规格都已选择
+    const requiredSpecs = goodsInfo.specs || [];
+    const missingSpecs = requiredSpecs.filter(spec => !selectedSpecs[spec.name]);
+    
+    if (missingSpecs.length > 0) {
       wx.showToast({
-        title: '当前规格暂时缺货',
+        title: `请选择${missingSpecs[0].name}`,
         icon: 'none'
       });
       return;
     }
-    
-    if (currentStock !== null && quantity > currentStock) {
-      wx.showToast({
-        title: `库存不足，仅剩${currentStock}件`,
-        icon: 'none'
-      });
-      return;
-    }
-    
-    // 规格选择是可选的，不强制要求选择所有规格
-    // 根据选择的规格查找对应的SKU
+
+    // 查找匹配的SKU
     const selectedSku = this.findMatchingSku(selectedSpecs, skuList);
     
-    if (selectedSku) {
-      // 再次检查SKU的具体库存（双重保险）
-      if (selectedSku.stock < quantity) {
-        wx.showToast({
-          title: `库存不足，仅剩${selectedSku.stock}件`,
-          icon: 'none'
-        });
-        return;
-      }
-    } else if (Object.keys(selectedSpecs).length > 0) {
-      // 如果选择了规格但没有找到匹配的SKU，提示用户
+    if (!selectedSku) {
       wx.showToast({
-        title: '所选规格暂时缺货',
+        title: '该规格暂时缺货',
         icon: 'none'
       });
       return;
     }
 
-    // 获取用户信息
-    const userInfo = auth.getUserInfo();
-    
-    if (currentAction === 'cart') {
-      // 处理加入购物车逻辑
-      this.handleAddToCart(userInfo, selectedSpecs, quantity, selectedSku);
-    } else if (currentAction === 'buy') {
-      // 处理立即购买逻辑
-      this.handleBuyNow(userInfo, selectedSpecs, quantity, selectedSku);
+    if (selectedSku.stock <= 0) {
+      wx.showToast({
+        title: '库存不足',
+        icon: 'none'
+      });
+      return;
     }
 
-    this.setData({
-      showSpecPopup: false
+    if (quantity > selectedSku.stock) {
+      wx.showToast({
+        title: `库存不足，最多可购买${selectedSku.stock}件`,
+        icon: 'none'
+      });
+      return;
+    }
+
+    // 关闭弹窗
+    this.setData({ showSpecPopup: false });
+
+    // 获取用户信息并执行相应操作
+    auth.getUserInfo().then(userInfo => {
+      if (action === 'cart') {
+        this.handleAddToCart(userInfo, selectedSpecs, quantity, selectedSku);
+      } else if (action === 'buy') {
+        this.handleBuyNow(userInfo, selectedSpecs, quantity, selectedSku);
+      }
+    }).catch(error => {
+      console.error('获取用户信息失败:', error);
+      wx.showToast({
+        title: '请先登录',
+        icon: 'none'
+      });
     });
   },
 
@@ -728,30 +722,7 @@ Page({
     });
   },
 
-  onShare() {
-    wx.showShareMenu({
-      withShareTicket: true
-    });
-  },
 
-  onCollect() {
-    // 检查登录状态
-    auth.checkLogin({
-      content: '收藏商品需要登录，是否前往登录？',
-      success: (userInfo) => {
-        // 已登录，执行收藏逻辑
-        wx.showToast({
-          title: '已收藏',
-          icon: 'success'
-        });
-        
-        console.log('用户', userInfo.nickName, '收藏商品:', this.data.goodsInfo.id);
-      },
-      fail: (reason) => {
-        console.log('用户未登录或取消登录:', reason);
-      }
-    });
-  },
 
   onUnload() {
     // 页面卸载时清理定时器

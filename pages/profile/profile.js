@@ -98,18 +98,9 @@ Page({
 
   // 退出登录
   onLogout() {
-    wx.showModal({
-      title: '确认退出',
-      content: '确定要退出登录吗？',
-      success: (res) => {
-        if (res.confirm) {
-          auth.logout();
-          this.checkLoginStatus();
-          wx.showToast({
-            title: '已退出登录',
-            icon: 'success'
-          });
-        }
+    auth.logout({
+      success: () => {
+        this.checkLoginStatus();
       }
     });
   },
@@ -128,9 +119,8 @@ Page({
   onClickOrderItem(event) {
     const { index } = event.currentTarget.dataset;
     
-    // 检查登录状态
+    // 检查登录状态，未登录时直接跳转到登录页
     auth.checkLogin({
-      content: '查看订单需要登录，是否前往登录？',
       success: (userInfo) => {
         // 已登录，处理订单点击
         const orderTypes = ['pending', 'sending', 'receiving', 'comment', 'aftersale'];
@@ -150,7 +140,6 @@ Page({
     // 某些服务需要登录
     if (serviceItem.text === '收货地址' || serviceItem.text === '优惠券') {
       auth.checkLogin({
-        content: `使用${serviceItem.text}功能需要登录，是否前往登录？`,
         success: (userInfo) => {
           wx.showToast({
             title: `点击了${serviceItem.text}`,

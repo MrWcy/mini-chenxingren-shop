@@ -1,52 +1,31 @@
 <!--pages/login/login.wxml-->
 <view class="login-container">
-  <!-- 顶部装饰 -->
-  <view class="header">
-    <view class="logo">
-      <van-icon name="shop-o" size="80" color="#4A90E2" />
-    </view>
-    <view class="title">橙星人商城</view>
-    <view class="subtitle">欢迎来到橙星人商城</view>
+  <!-- 登录按钮 -->
+  <view class="login-btn-wrapper">
+    <van-button 
+      type="primary" 
+      size="large" 
+      round
+      loading="{{loading}}"
+      loading-text="登录中..."
+      bind:click="onWxLogin"
+    
+    >
+      <van-icon name="wechat" size="20" style="margin-right: 8px;" wx:if="{{!loading}}" />
+      微信登录
+    </van-button>
   </view>
 
-  <!-- 登录内容 -->
-  <view class="login-content">
-    <view class="login-tips">
-      <text>为了给您提供更好的服务，请先登录</text>
-    </view>
-
-    <!-- 登录按钮 -->
-    <view class="login-btn-wrapper">
-      <van-button 
-        type="primary" 
-        size="large" 
-        round
-        loading="{{loading}}"
-        loading-text="登录中..."
-        bind:click="onWxLogin"
-        class="login-btn"
-      >
-        <van-icon name="wechat" size="20" style="margin-right: 8px;" wx:if="{{!loading}}" />
-        微信快速登录
-      </van-button>
-    </view>
-
-    <!-- 返回首页 -->
-    <view class="back-home">
-      <van-button 
-        type="default" 
-        size="large" 
-        round
-        bind:click="goHome"
-        class="back-btn"
-      >
-        返回首页
-      </van-button>
-    </view>
-  </view>
-
-  <!-- 底部说明 -->
-  <view class="footer">
-    <text class="privacy-text">登录即表示同意《用户协议》和《隐私政策》</text>
+  <!-- 返回首页 -->
+  <view class="back-home">
+    <van-button 
+      type="default" 
+      size="large" 
+      round
+      bind:click="goHome"
+ 
+    >
+      返回首页
+    </van-button>
   </view>
 </view>

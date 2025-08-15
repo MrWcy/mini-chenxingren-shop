@@ -98,15 +98,14 @@ Page({
     this.checkAllStatus();
   },
   onSubmit() {
-    // 检查登录状态
+    // 检查登录状态，未登录时直接跳转到登录页
     auth.checkLogin({
-      content: '结算需要登录，是否前往登录？',
       success: (userInfo) => {
         // 已登录，执行结算逻辑
         this.processCheckout(userInfo);
       },
       fail: (reason) => {
-        console.log('用户未登录或取消登录:', reason);
+        console.log('用户未登录，已自动跳转到登录页:', reason);
       }
     });
   },

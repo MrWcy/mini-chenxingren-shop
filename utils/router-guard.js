@@ -69,36 +69,26 @@ function checkRouteAccess(url, options = {}) {
       }
       return true;
     } else {
-      // 未登录，拦截并跳转到登录页
-      console.log('路由守卫：用户未登录，拦截访问', url);
+      // 未登录，直接跳转到登录页（无弹窗提示）
+      console.log('路由守卫：用户未登录，自动重定向到登录页', url);
       
-      wx.showModal({
-        title: '需要登录',
-        content: '访问此页面需要先登录，是否前往登录？',
-        confirmText: '去登录',
-        cancelText: '取消',
-        success: (res) => {
-          if (res.confirm) {
-            // 保存原始跳转路径，登录后可以回到原页面
-            wx.setStorageSync('redirectUrl', url);
-            
-            wx.navigateTo({
-              url: '/pages/login/login',
-              fail: (err) => {
-                console.error('跳转登录页失败:', err);
-                wx.showToast({
-                  title: '页面跳转失败',
-                  icon: 'none'
-                });
-              }
-            });
-          }
-          
-          if (typeof fail === 'function') {
-            fail('用户未登录');
-          }
+      // 保存原始跳转路径，登录后可以回到原页面
+      wx.setStorageSync('redirectUrl', url);
+      
+      wx.navigateTo({
+        url: '/pages/login/login',
+        fail: (err) => {
+          console.error('跳转登录页失败:', err);
+          wx.showToast({
+            title: '页面跳转失败',
+            icon: 'none'
+          });
         }
       });
+      
+      if (typeof fail === 'function') {
+        fail('用户未登录');
+      }
       
       return false;
     }
@@ -131,42 +121,21 @@ function guardPageLoad(page, pagePath) {
   // 如果是受保护的页面，检查登录状态
   if (isProtectedPage(fullRoute)) {
     if (!auth.isLoggedIn()) {
-      // 未登录，显示登录提示并跳转
-      console.log('页面守卫：用户未登录，拦截访问', fullRoute);
+      // 未登录，直接跳转到登录页（无弹窗提示）
+      console.log('页面守卫：用户未登录，自动重定向到登录页', fullRoute);
       
-      wx.showModal({
-        title: '需要登录',
-        content: '访问此页面需要先登录，是否前往登录？',
-        confirmText: '去登录',
-        cancelText: '返回首页',
-        success: (res) => {
-          if (res.confirm) {
-            // 保存原始跳转路径，登录后可以回到原页面
-            wx.setStorageSync('redirectUrl', fullRoute);
-            
-            wx.navigateTo({
-              url: '/pages/login/login',
-              fail: (err) => {
-                console.error('跳转登录页失败:', err);
-                wx.showToast({
-                  title: '页面跳转失败',
-                  icon: 'none'
-                });
-                // 跳转失败，返回首页
-                wx.switchTab({
-                  url: '/pages/index/index'
-                });
-              }
-            });
-          } else {
-            // 用户选择返回首页
-            wx.switchTab({
-              url: '/pages/index/index'
-            });
-          }
-        },
-        fail: () => {
-          // 弹窗失败，直接返回首页
+      // 保存原始跳转路径，登录后可以回到原页面
+      wx.setStorageSync('redirectUrl', fullRoute);
+      
+      wx.navigateTo({
+        url: '/pages/login/login',
+        fail: (err) => {
+          console.error('跳转登录页失败:', err);
+          wx.showToast({
+            title: '页面跳转失败',
+            icon: 'none'
+          });
+          // 跳转失败，返回首页
           wx.switchTab({
             url: '/pages/index/index'
           });

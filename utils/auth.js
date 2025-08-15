@@ -51,7 +51,7 @@ function getUserInfo() {
  */
 function checkLogin(options = {}) {
   const {
-    showModal = true,
+    showModal = false, // 默认不显示弹窗，直接跳转
     title = '提示',
     content = '此功能需要登录后才能使用，是否前往登录？',
     success,
@@ -74,6 +74,13 @@ function checkLogin(options = {}) {
         cancelText: '取消',
         success: (res) => {
           if (res.confirm) {
+            // 保存当前页面路径用于登录后重定向
+            const pages = getCurrentPages();
+            if (pages.length > 0) {
+              const currentPage = pages[pages.length - 1];
+              const currentRoute = '/' + currentPage.route;
+              wx.setStorageSync('redirectUrl', currentRoute);
+            }
             navigateToLogin();
           } else {
             // 用户取消，执行失败回调
@@ -84,7 +91,13 @@ function checkLogin(options = {}) {
         }
       });
     } else {
-      // 直接跳转到登录页
+      // 直接跳转到登录页，保存当前页面路径
+      const pages = getCurrentPages();
+      if (pages.length > 0) {
+        const currentPage = pages[pages.length - 1];
+        const currentRoute = '/' + currentPage.route;
+        wx.setStorageSync('redirectUrl', currentRoute);
+      }
       navigateToLogin();
       if (typeof fail === 'function') {
         fail('未登录');
@@ -134,6 +147,16 @@ function logout(options = {}) {
       title: '已退出登录',
       icon: 'success'
     });
+    
+    // 自动导航到首页
+    setTimeout(() => {
+      wx.switchTab({
+        url: '/pages/index/index',
+        fail: (err) => {
+          console.error('跳转首页失败:', err);
+        }
+      });
+    }, 1500);
     
     // 执行成功回调
     if (typeof success === 'function') {

@@ -35,32 +35,21 @@ Component({
       if (protectedPages.includes(targetPage.pagePath)) {
         // 检查登录状态
         if (!auth.isLoggedIn()) {
-          // 未登录，显示登录提示
-          wx.showModal({
-            title: '需要登录',
-            content: '访问此页面需要先登录，是否前往登录？',
-            confirmText: '去登录',
-            cancelText: '取消',
-            success: (res) => {
-              if (res.confirm) {
-                // 保存原始跳转路径，登录后可以回到原页面
-                wx.setStorageSync('redirectUrl', targetPage.pagePath);
-                
-                wx.navigateTo({
-                  url: '/pages/login/login',
-                  fail: (err) => {
-                    console.error('跳转登录页失败:', err);
-                    wx.showToast({
-                      title: '页面跳转失败',
-                      icon: 'none'
-                    });
-                  }
-                });
-              }
-              // 如果用户取消，保持当前Tab状态不变
+          // 未登录，直接跳转到登录页
+          // 保存原始跳转路径，登录后可以回到原页面
+          wx.setStorageSync('redirectUrl', targetPage.pagePath);
+          
+          wx.navigateTo({
+            url: '/pages/login/login',
+            fail: (err) => {
+              console.error('跳转登录页失败:', err);
+              wx.showToast({
+                title: '页面跳转失败',
+                icon: 'none'
+              });
             }
           });
-          return;
+          return; // 直接返回，不继续执行后续逻辑
         }
       }
       

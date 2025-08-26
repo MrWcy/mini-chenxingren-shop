@@ -161,46 +161,36 @@ Page({
   // 获取商品详情
   fetchProductDetail(id) {
     return new Promise((resolve, reject) => {
-      wx.request({
-        url: config.buildApiUrl(`/api/products/${id}`),
-        method: 'GET',
-        header: {
-          'content-type': 'application/json'
-        },
-        success: (res) => {
-          if (res.statusCode === 200 && res.data.success) {
+      config.callCloudService(`/api/products/${id}`, 'GET')
+        .then((res) => {
+          if (res.data && res.data.success) {
             resolve(res.data.data);
           } else {
-            reject(new Error(res.data.message || '获取商品详情失败'));
+            reject(new Error(res.data?.message || '获取商品详情失败'));
           }
-        },
-        fail: (error) => {
+        })
+        .catch((error) => {
+          console.error('调用云服务失败:', error);
           reject(error);
-        }
-      });
+        });
     });
   },
 
   // 获取商品关联SKU
   fetchProductSkus(id) {
     return new Promise((resolve, reject) => {
-      wx.request({
-        url: config.buildApiUrl(`/api/products/${id}/skus`),
-        method: 'GET',
-        header: {
-          'content-type': 'application/json'
-        },
-        success: (res) => {
-          if (res.statusCode === 200 && res.data.success) {
+      config.callCloudService(`/api/products/${id}/skus`, 'GET')
+        .then((res) => {
+          if (res.data && res.data.success) {
             resolve(res.data.data || []);
           } else {
-            reject(new Error(res.data.message || '获取SKU信息失败'));
+            reject(new Error(res.data?.message || '获取SKU信息失败'));
           }
-        },
-        fail: (error) => {
+        })
+        .catch((error) => {
+          console.error('调用云服务失败:', error);
           reject(error);
-        }
-      });
+        });
     });
   },
 
@@ -581,20 +571,37 @@ Page({
     // 关闭弹窗
     this.setData({ showSpecPopup: false });
 
-    // 获取用户信息并执行相应操作
-    auth.getUserInfo().then(userInfo => {
-      if (action === 'cart') {
-        this.handleAddToCart(userInfo, selectedSpecs, quantity, selectedSku);
-      } else if (action === 'buy') {
-        this.handleBuyNow(userInfo, selectedSpecs, quantity, selectedSku);
-      }
-    }).catch(error => {
-      console.error('获取用户信息失败:', error);
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
+    // 获取用户信息并执行相应操作（兼容同步或Promise返回）
+    const userInfoOrPromise = auth.getUserInfo();
+    if (userInfoOrPromise && typeof userInfoOrPromise.then === 'function') {
+      userInfoOrPromise.then(userInfo => {
+        if (action === 'cart') {
+          this.handleAddToCart(userInfo, selectedSpecs, quantity, selectedSku);
+        } else if (action === 'buy') {
+          this.handleBuyNow(userInfo, selectedSpecs, quantity, selectedSku);
+        }
+      }).catch(error => {
+        console.error('获取用户信息失败:', error);
+        wx.showToast({
+          title: '请先登录',
+          icon: 'none'
+        });
       });
-    });
+    } else {
+      const userInfo = userInfoOrPromise;
+      if (userInfo) {
+        if (action === 'cart') {
+          this.handleAddToCart(userInfo, selectedSpecs, quantity, selectedSku);
+        } else if (action === 'buy') {
+          this.handleBuyNow(userInfo, selectedSpecs, quantity, selectedSku);
+        }
+      } else {
+        wx.showToast({
+          title: '请先登录',
+          icon: 'none'
+        });
+      }
+    }
   },
 
   // 根据选择的规格查找匹配的SKU
@@ -682,6 +689,15 @@ Page({
       price: selectedSku ? selectedSku.price : this.data.goodsInfo.price
     };
     
+    // 下单前调用统一下单接口（POST），传入 total_fee=0.2，并打印返回值
+    config.callCloudService('/api/payment/wx-unified-order', 'POST', { total_fee: 0.2 })
+      .then((res) => {
+        console.log('wx-unified-order 响应:', res);
+      })
+      .catch((error) => {
+        console.error('wx-unified-order 请求失败:', error);
+      });
+
     // 这里可以跳转到订单确认页面
     // wx.navigateTo({
     //   url: `/pages/order/confirm?data=${encodeURIComponent(JSON.stringify(orderData))}`

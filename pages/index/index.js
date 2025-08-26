@@ -1,6 +1,6 @@
 // index.js
 const auth = require('../../utils/auth');
-const config = require('../../utils/config');
+const { callCloudService } = require('../../utils/config');
 
 Page({
   data: {
@@ -10,7 +10,8 @@ Page({
     currentPage: 1,
     pageSize: 10
   },
-  onLoad() {
+  async onLoad() {
+    // 确认已经在 onLaunch 中调用过 wx.cloud.init 初始化环境
     // 加载商品数据
     this.loadProducts(true);
   },
@@ -40,46 +41,43 @@ Page({
     
     const page = isRefresh ? 1 : this.data.currentPage + 1;
     
-    wx.request({
-      url: config.buildApiUrl(`/api/products?page=${page}&pageSize=${this.data.pageSize}`),
-      method: 'GET',
-      success: (res) => {
-        if (res.data && res.data.success) {
-          const { list, total } = res.data.data;
-          
-          // 转换数据格式以适配现有UI
-          const formattedList = list.map(item => ({
-            id: item.id,
-            title: item.name,
-            price: parseFloat(item.basePrice),
-            originPrice: parseFloat(item.basePrice) * 1.5, // 假设原价为现价的1.5倍
-            sales: item.salesCount,
-            image: item.mainImage,
-            tag: this.getProductTag(item)
-          }));
-          
-          const newGoodsList = isRefresh ? formattedList : [...this.data.goodsList, ...formattedList];
-          const isFinished = newGoodsList.length >= total;
-          
-          this.setData({
-            goodsList: newGoodsList,
-            currentPage: page,
-            finished: isFinished,
-            loading: false
-          });
-          
-          // 如果是下拉刷新，停止刷新动画
-          if (isPullRefresh) {
-            wx.stopPullDownRefresh();
-          }
-        } else {
-          this.handleLoadError('获取商品数据失败', isPullRefresh);
+    callCloudService(`/api/products?page=${page}&pageSize=${this.data.pageSize}`, 'GET').then((res) => {
+      if (res.data && res.data.success) {
+        // 修复：实际API返回的是 {success, data: [products], count} 格式
+        const productList = res.data.data;
+        const total = res.data.count;
+        
+        // 转换数据格式以适配现有UI
+        const formattedList = productList.map(item => ({
+          id: item.id,
+          title: item.name,
+          price: parseFloat(item.basePrice),
+          originPrice: parseFloat(item.basePrice) * 1.5, // 假设原价为现价的1.5倍
+          sales: item.salesCount,
+          image: item.mainImage,
+          tag: this.getProductTag(item)
+        }));
+        
+        const newGoodsList = isRefresh ? formattedList : [...this.data.goodsList, ...formattedList];
+        const isFinished = newGoodsList.length >= total;
+        
+        this.setData({
+          goodsList: newGoodsList,
+          currentPage: page,
+          finished: isFinished,
+          loading: false
+        });
+        
+        // 如果是下拉刷新，停止刷新动画
+        if (isPullRefresh) {
+          wx.stopPullDownRefresh();
         }
-      },
-      fail: (error) => {
-        console.error('请求失败:', error);
-        this.handleLoadError('网络请求失败，请检查网络连接', isPullRefresh);
+      } else {
+        this.handleLoadError('获取商品数据失败', isPullRefresh);
       }
+    }).catch((error) => {
+      console.error('请求失败:', error);
+      this.handleLoadError('网络请求失败，请检查网络连接', isPullRefresh);
     });
   },
 

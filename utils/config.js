@@ -5,13 +5,24 @@
  */
 const API_CONFIG = {
   // 开发环境API域名
-  DEV_BASE_URL: 'http://localhost:3000',
+  DEV_BASE_URL: 'http://localhost:3030',
   
   // 生产环境API域名（上线时修改此处）
   PROD_BASE_URL: 'https://your-production-domain.com',
   
   // 当前环境（可通过小程序后台配置或其他方式动态设置）
   ENV: 'development' // 'development' | 'production'
+};
+
+/**
+ * 微信云服务配置
+ */
+const CLOUD_CONFIG = {
+  // 微信云托管的环境ID
+  ENV_ID: 'prod-8gx21yen9b251012',
+  
+  // 服务名称
+  SERVICE_NAME: 'chenxingren-be'
 };
 
 /**
@@ -54,10 +65,40 @@ function getEnvironment() {
   return API_CONFIG.ENV;
 }
 
+/**
+ * 调用微信云服务的统一方法
+ * @param {string} path API路径
+ * @param {string} method HTTP方法，默认GET
+ * @param {object} data 请求数据
+ * @param {object} additionalHeaders 额外的请求头
+ * @returns {Promise} 云服务调用Promise
+ */
+function callCloudService(path, method = 'GET', data = null, additionalHeaders = {}) {
+  const config = {
+    config: {
+      env: CLOUD_CONFIG.ENV_ID,
+    },
+    path: path,
+    method: method,
+    header: {
+      'X-WX-SERVICE': CLOUD_CONFIG.SERVICE_NAME,
+      ...additionalHeaders
+    }
+  };
+  
+  if (data && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
+    config.data = data;
+  }
+  
+  return wx.cloud.callContainer(config);
+}
+
 module.exports = {
   API_CONFIG,
+  CLOUD_CONFIG,
   getBaseUrl,
   buildApiUrl,
   setEnvironment,
-  getEnvironment
+  getEnvironment,
+  callCloudService
 };
